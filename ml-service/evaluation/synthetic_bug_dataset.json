@@ -1,0 +1,238 @@
+{
+  "metadata": {
+    "name": "DebugBridge Synthetic Bug Similarity Evaluation Dataset",
+    "version": "1.0.0",
+    "dataset_type": "synthetic",
+    "disclaimer": "All bug reports and ground-truth duplicate labels in this file are synthetic engineering examples created for deterministic pipeline evaluation. Metrics derived from this dataset must not be represented as real-world production accuracy.",
+    "corpus_size": 28,
+    "query_count": 12
+  },
+  "candidates": [
+    {
+      "bug_id": "BUG-C01",
+      "topic": "auth_refresh_race",
+      "description": "Token refresh fails with HTTP 401 when two API calls fire concurrently after access JWT expiry in AuthContext.tsx"
+    },
+    {
+      "bug_id": "BUG-C02",
+      "topic": "auth_refresh_race",
+      "description": "Parallel requests trigger duplicate POST /api/auth/refresh rotation and revoke the active user session prematurely"
+    },
+    {
+      "bug_id": "BUG-C03",
+      "topic": "auth_csrf_missing",
+      "description": "POST /api/auth/logout returns HTTP 403 because X-CSRF-Token header does not match db_csrf_token cookie"
+    },
+    {
+      "bug_id": "BUG-C04",
+      "topic": "auth_login_symbols",
+      "description": "Login endpoint returns HTTP 500 Internal Server Error when password contains unicode emojis or quotes"
+    },
+    {
+      "bug_id": "BUG-C05",
+      "topic": "auth_cookie_secure_http",
+      "description": "Refresh cookie db_refresh_token is ignored by browser over plain http://localhost when COOKIE_SECURE=true"
+    },
+    {
+      "bug_id": "BUG-C06",
+      "topic": "upload_mime_mismatch",
+      "description": "Evidence upload rejects valid .log diagnostic file with HTTP 400 invalid MIME type in upload.ts"
+    },
+    {
+      "bug_id": "BUG-C07",
+      "topic": "upload_size_limit",
+      "description": "Multipart attachment upload fails with 413 Payload Too Large when MP4 screen recording exceeds 10MB limit"
+    },
+    {
+      "bug_id": "BUG-C08",
+      "topic": "upload_preview_xss",
+      "description": "Log file preview renders raw HTML tags instead of escaped plain text in BugEvidenceSection.tsx"
+    },
+    {
+      "bug_id": "BUG-C09",
+      "topic": "socket_typing_disconnect",
+      "description": "Typing indicator remains stuck on Developer is typing after user abruptly closes browser tab without typing:stop"
+    },
+    {
+      "bug_id": "BUG-C10",
+      "topic": "socket_multitab_presence",
+      "description": "Closing one browser tab marks teammate offline in Connected Participants even though second tab stays open"
+    },
+    {
+      "bug_id": "BUG-C11",
+      "topic": "socket_reconnect_missed_chat",
+      "description": "Messages sent while client socket was offline are missing after automatic Socket.IO reconnection until page reload"
+    },
+    {
+      "bug_id": "BUG-C12",
+      "topic": "socket_closed_room_send",
+      "description": "Sending chat message into closed debugging room throws unhandled persistence error instead of ROOM_CLOSED"
+    },
+    {
+      "bug_id": "BUG-C13",
+      "topic": "db_issue_key_race",
+      "description": "Concurrent bug creation throws PostgreSQL 23505 unique constraint error on project issue_number allocation"
+    },
+    {
+      "bug_id": "BUG-C14",
+      "topic": "db_cursor_microseconds",
+      "description": "Chat cursor pagination skips or duplicates boundary message due to millisecond truncation losing PostgreSQL microseconds"
+    },
+    {
+      "bug_id": "BUG-C15",
+      "topic": "db_soft_delete_leak",
+      "description": "Soft-deleted bug reports with deleted_at timestamp still appear in GET /api/projects/:projectId/bugs search results"
+    },
+    {
+      "bug_id": "BUG-C16",
+      "topic": "db_pool_econnrefused",
+      "description": "Backend startup fails with ERR_CONNECTION_REFUSED when PostgreSQL 17 service on port 5432 is stopped"
+    },
+    {
+      "bug_id": "BUG-C17",
+      "topic": "ui_mobile_nav_overflow",
+      "description": "Landing page hero preview causes horizontal scroll overflow at 390px mobile viewport width"
+    },
+    {
+      "bug_id": "BUG-C18",
+      "topic": "ui_filter_reset_on_edit",
+      "description": "Bug queue status and severity filter dropdowns reset unexpectedly after updating bug assignee on BugReportsPage"
+    },
+    {
+      "bug_id": "BUG-C19",
+      "topic": "ui_sidebar_badge_stale",
+      "description": "Sidebar workspace count badge does not decrement immediately after workspace owner archives a workspace"
+    },
+    {
+      "bug_id": "BUG-C20",
+      "topic": "ml_timeout_504",
+      "description": "Find Similar Bugs blocks for 30s without timing out when FastAPI ML server hangs under heavy corpus load"
+    },
+    {
+      "bug_id": "BUG-C21",
+      "topic": "ml_key_502",
+      "description": "Bug similarity endpoint returns 502 Bad Gateway because ML_SERVICE_API_KEY does not match ML_INTERNAL_API_KEY"
+    },
+    {
+      "bug_id": "BUG-C22",
+      "topic": "rbac_cross_workspace_403",
+      "description": "Workspace viewer in Workspace B can inspect project metadata headers belonging to Workspace A via direct URL"
+    },
+    {
+      "bug_id": "BUG-C23",
+      "topic": "rbac_final_owner_delete",
+      "description": "Removing final workspace owner leaves workspace orphaned without any owner role administrator"
+    },
+    {
+      "bug_id": "BUG-C24",
+      "topic": "short_500_error",
+      "description": "HTTP 500 on export"
+    },
+    {
+      "bug_id": "BUG-C25",
+      "topic": "short_401_error",
+      "description": "HTTP 401 error"
+    },
+    {
+      "bug_id": "BUG-C26",
+      "topic": "csv_utf8_bom",
+      "description": "Exported CSV activity report corrupts non-ASCII developer names when opened in Excel"
+    },
+    {
+      "bug_id": "BUG-C27",
+      "topic": "email_invite_case",
+      "description": "Workspace invitation acceptance fails when user registers with uppercase email differing from invited lowercase email"
+    },
+    {
+      "bug_id": "BUG-C28",
+      "topic": "checklist_progress_calc",
+      "description": "Checklist completion summary bar shows 0 of 0 completed right after toggling last remaining item"
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "Q01",
+      "category": "near_identical",
+      "query_description": "Token refresh fails with HTTP 401 when two API requests execute concurrently after access JWT expires in AuthContext.tsx",
+      "positive_bug_ids": ["BUG-C01", "BUG-C02"],
+      "notes": "Near-identical to BUG-C01 and same underlying concurrency defect as BUG-C02; BUG-C03/BUG-C04/BUG-C05/BUG-C25 are hard negatives sharing HTTP 401 or auth terminology."
+    },
+    {
+      "query_id": "Q02",
+      "category": "paraphrase",
+      "query_description": "Browser loses authenticated session when multiple tabs or simultaneous fetches call refresh endpoint at the exact same moment",
+      "positive_bug_ids": ["BUG-C01", "BUG-C02"],
+      "notes": "Difficult paraphrase describing the same refresh-rotation race without mentioning HTTP 401 or AuthContext.tsx."
+    },
+    {
+      "query_id": "Q03",
+      "category": "same_error_different_wording",
+      "query_description": "Attempting to attach plain-text crash.log fails validation check even though extension .log is listed as supported evidence",
+      "positive_bug_ids": ["BUG-C06"],
+      "notes": "Same underlying .log upload MIME rejection bug as BUG-C06; BUG-C07 and BUG-C08 share upload/attachment keywords for different root causes."
+    },
+    {
+      "query_id": "Q04",
+      "category": "paraphrase",
+      "query_description": "Ghost typing notification never disappears from chat bar after teammate disconnects mid-sentence",
+      "positive_bug_ids": ["BUG-C09"],
+      "notes": "Paraphrase of BUG-C09 using ghost typing / disconnects instead of typing:stop / browser tab."
+    },
+    {
+      "query_id": "Q05",
+      "category": "same_error_different_wording",
+      "query_description": "Closing one tab shows teammate offline on presence list despite their second browser tab still connected to the room",
+      "positive_bug_ids": ["BUG-C10"],
+      "notes": "Same multi-tab presence bug as BUG-C10; BUG-C09 and BUG-C11 share Socket.IO / tab keywords."
+    },
+    {
+      "query_id": "Q06",
+      "category": "same_error_different_wording",
+      "query_description": "Chat history misses messages sent during temporary network outage once Socket.IO reconnects",
+      "positive_bug_ids": ["BUG-C11"],
+      "notes": "Same reconnect catch-up gap as BUG-C11; BUG-C12 and BUG-C14 share chat/message keywords."
+    },
+    {
+      "query_id": "Q07",
+      "category": "technical_identifiers",
+      "query_description": "Error: PostgreSQL SQLSTATE 23505 duplicate key value violates unique constraint when two users submit bugs simultaneously",
+      "positive_bug_ids": ["BUG-C13"],
+      "notes": "Matches BUG-C13 via PostgreSQL 23505 + concurrent bug creation; BUG-C14/C15/C16 are PostgreSQL hard negatives."
+    },
+    {
+      "query_id": "Q08",
+      "category": "technical_identifiers",
+      "query_description": "Pagination returns duplicated row around created_at cursor boundary because JS Date dropped microsecond precision",
+      "positive_bug_ids": ["BUG-C14"],
+      "notes": "Matches BUG-C14 microsecond cursor defect."
+    },
+    {
+      "query_id": "Q09",
+      "category": "hard_negative_disambiguation",
+      "query_description": "Backend cannot connect to database: Error connect ECONNREFUSED 127.0.0.1:5432 on startup",
+      "positive_bug_ids": ["BUG-C16"],
+      "notes": "Shared Postgres context with C13-C15, specifically matches BUG-C16 startup port 5432 connection refusal."
+    },
+    {
+      "query_id": "Q10",
+      "category": "short_description",
+      "query_description": "Horizontal scroll bar appears on iPhone 390px landing page preview",
+      "positive_bug_ids": ["BUG-C17"],
+      "notes": "Short UI layout description matching BUG-C17."
+    },
+    {
+      "query_id": "Q11",
+      "category": "short_description",
+      "query_description": "HTTP 500 error during CSV export",
+      "positive_bug_ids": ["BUG-C24"],
+      "notes": "Short description sharing 'HTTP 500' with BUG-C04 and 'CSV' with BUG-C26, specifically matching BUG-C24."
+    },
+    {
+      "query_id": "Q12",
+      "category": "technical_identifiers",
+      "query_description": "POST /api/projects/:projectId/bugs/similarity fails with 502 due to mismatched internal ML API key secret",
+      "positive_bug_ids": ["BUG-C21"],
+      "notes": "Matches BUG-C21 key mismatch; BUG-C20 shares ML/similarity context."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="db-grad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="9" fill="url(#db-grad)" />
+  <path
+    d="M8 20C8 14.4772 12.4772 10 18 10H22"
+    stroke="#F8FAFC"
+    stroke-width="2.25"
+    stroke-linecap="round"
+  />
+  <path
+    d="M10 22H14C19.5228 22 24 17.5228 24 12"
+    stroke="#22D3EE"
+    stroke-width="2.25"
+    stroke-linecap="round"
+  />
+  <circle cx="9.5" cy="21" r="2.25" fill="#F8FAFC" />
+  <circle cx="22.5" cy="11" r="2.25" fill="#F8FAFC" />
+</svg>

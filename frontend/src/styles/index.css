@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #0b1020;
+    color: #f8fafc;
+  }
+}
+
+@layer components {
+  /* Deep navy ambient backdrop with restrained violet & blue lighting */
+  .debugbridge-backdrop {
+    background-color: #0b1020;
+    background-image:
+      radial-gradient(64rem 34rem at 12% -6%, rgba(139, 92, 246, 0.14), transparent 60%),
+      radial-gradient(52rem 28rem at 92% 4%, rgba(59, 130, 246, 0.11), transparent 58%);
+  }
+
+  /* Controlled glass surfaces */
+  .glass-panel {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .glass-panel-elevated {
+    background-color: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  /* Mostly opaque dark surface for information-dense tables */
+  .solid-surface {
+    background-color: #151e33;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

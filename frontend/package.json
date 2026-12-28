@@ -1,0 +1,47 @@
+{
+  "name": "debugbridge-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b --noEmit",
+    "preview": "vite preview",
+    "test:e2e": "node e2e/landing.e2e.mjs && node e2e/auth.e2e.mjs && node e2e/workspaces.e2e.mjs && node e2e/projects.e2e.mjs && node e2e/bugs.e2e.mjs && node e2e/workspaceMembers.e2e.mjs && node e2e/bugCollaboration.e2e.mjs && node e2e/debuggingRooms.e2e.mjs && node e2e/roomChat.e2e.mjs && node e2e/roomCollaboration.e2e.mjs && node e2e/roomSessionHistory.e2e.mjs && node e2e/bugSimilarity.e2e.mjs && node e2e/bugClassification.e2e.mjs && node e2e/bugReproduction.e2e.mjs && node e2e/streamAnalytics.e2e.mjs",
+    "test:e2e:landing": "node e2e/landing.e2e.mjs",
+    "test:e2e:auth": "node e2e/auth.e2e.mjs",
+    "test:e2e:workspaces": "node e2e/workspaces.e2e.mjs",
+    "test:e2e:projects": "node e2e/projects.e2e.mjs",
+    "test:e2e:bugs": "node e2e/bugs.e2e.mjs",
+    "test:e2e:workspace-members": "node e2e/workspaceMembers.e2e.mjs",
+    "test:e2e:bug-collaboration": "node e2e/bugCollaboration.e2e.mjs",
+    "test:e2e:rooms": "node e2e/debuggingRooms.e2e.mjs",
+    "test:e2e:room-chat": "node e2e/roomChat.e2e.mjs",
+    "test:e2e:room-collaboration": "node e2e/roomCollaboration.e2e.mjs",
+    "test:e2e:room-history": "node e2e/roomSessionHistory.e2e.mjs",
+    "test:e2e:bug-similarity": "node e2e/bugSimilarity.e2e.mjs",
+    "test:e2e:bug-classification": "node e2e/bugClassification.e2e.mjs",
+    "test:e2e:bug-reproduction": "node e2e/bugReproduction.e2e.mjs",
+    "test:e2e:analytics": "node e2e/streamAnalytics.e2e.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "recharts": "^3.11.3",
+    "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "playwright-core": "^1.65.2",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16",
+    "typescript": "~5.6.3",
+    "vite": "^6.0.3"
+  }
+}

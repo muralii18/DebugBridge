@@ -1,0 +1,1472 @@
+{
+  "synthetic": true,
+  "metadata": {
+    "name": "DebugBridge Synthetic Bug Classification Dataset",
+    "version": "1.0.0",
+    "synthetic": true,
+    "severity_priority_included": false,
+    "severity_priority_rationale": "PostgreSQL bug_reports enforces severity ('critical','high','medium','low') and priority ('urgent','high','medium','low') as distinct concepts. Because DebugBridge does not yet have human-triaged production bugs and priority depends on external SLA/release context rather than text alone, synthetic severity/priority targets are intentionally excluded in Phase 7.2.1.",
+    "disclaimer": "All examples and category labels are synthetic engineering artifacts created for deterministic dataset validation and baseline Phase 7.2 research. They do not represent real-world developer triage behavior.",
+    "example_count": 144
+  },
+  "examples": [
+    {
+      "example_id": "CLF-001",
+      "title": "JWT access check rejects freshly rotated token for two seconds",
+      "description": "Users signed in via POST /api/auth/login receive HTTP 401 Invalid access token right after silent refresh rotates their cookie pair.",
+      "expected_result": "Protected endpoints accept the newly returned Bearer JWT immediately.",
+      "actual_result": "GET /api/auth/me returns 401 until the user reloads the page.",
+      "category": "authentication_authorization",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-002",
+      "title": "Invite acceptance screen crashes before authenticating invited user",
+      "description": "Opening a workspace invitation link while logged out loops back to /login and drops the invite token query parameter.",
+      "expected_result": "After signing in, user returns to the invite acceptance route and joins the workspace.",
+      "actual_result": "Redirect lands on /dashboard with no workspace membership added.",
+      "category": "authentication_authorization",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-003",
+      "title": "Project viewer allowed to hit status update mutation check",
+      "description": "requireProjectAccess permits role triager checks but passes read-only viewer role into PATCH /api/bugs/:bugId/status.",
+      "expected_result": "Middleware rejects project viewers with HTTP 403 Forbidden.",
+      "actual_result": "Request proceeds past role middleware before controller validation.",
+      "category": "authentication_authorization",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-004",
+      "title": "Argon2id verification fails for passwords containing trailing whitespace",
+      "description": "Registration trims password whitespace differently than POST /api/auth/login, causing newly registered accounts to fail credential checks.",
+      "expected_result": "Password hash stored at registration verifies consistently at sign-in.",
+      "actual_result": "Login returns 401 Invalid email or password for accounts whose secret ended with a space.",
+      "category": "authentication_authorization",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-005",
+      "title": "CSRF double-submit check blocks logout after cookie domain change",
+      "description": "POST /api/auth/logout returns 403 CSRF mismatch when X-CSRF-Token reads a stale cookie from a subdomain.",
+      "expected_result": "Logout revokes the current user_sessions row and clears cookies.",
+      "actual_result": "Browser holds two db_csrf_token values and backend rejects the logout mutation.",
+      "category": "authentication_authorization",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "Auth session/CSRF handshake bug rather than a security exploit."
+    },
+    {
+      "example_id": "CLF-006",
+      "title": "Expired session still resolves cached identity in socket handshake",
+      "description": "Socket.IO auth middleware checks JWT signature expiry without verifying user_sessions.revoked_at IS NULL in PostgreSQL.",
+      "expected_result": "Revoked sessions fail socket connection authentication.",
+      "actual_result": "User stays able to open new socket connections until the short-lived JWT expires.",
+      "category": "authentication_authorization",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "Core authentication session revocation check failure in auth handshake."
+    },
+    {
+      "example_id": "CLF-007",
+      "title": "Session list page shows duplicated device row after refresh",
+      "description": "GET /api/auth/sessions returns two rows instead of grouping token generations under the same session family ID.",
+      "expected_result": "One logical session row per active sign-in device.",
+      "actual_result": "Rotated refresh generations appear as multiple active sessions.",
+      "category": "authentication_authorization",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-008",
+      "title": "Workspace admin blocked from inviting new member",
+      "description": "requireWorkspaceMember restricts POST /api/workspaces/:workspaceId/invitations to owner only instead of owner and admin roles.",
+      "expected_result": "Both owner and admin can issue workspace invitations.",
+      "actual_result": "Workspace admin receives HTTP 403 Insufficient workspace permissions.",
+      "category": "authentication_authorization",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-009",
+      "title": "Cannot sign in after uppercase email registration",
+      "description": "Developer signed up with MixedCase@Company.org and gets HTTP 401 when typing mixedcase@company.org at login.",
+      "expected_result": "Normalized emails match case-insensitively during authentication.",
+      "actual_result": "Authentication query fails to locate the user record.",
+      "category": "authentication_authorization",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-010",
+      "title": "401 on /api/auth/me after page reload",
+      "description": "Browser refresh clears memory access token and /api/auth/refresh cookie isn't sent on port 5173.",
+      "expected_result": "Session restores seamlessly.",
+      "actual_result": "Redirected to /login every reload.",
+      "category": "authentication_authorization",
+      "difficulty": "short_incomplete",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-011",
+      "title": "Logout-all leaves mobile API session active",
+      "description": "Calling POST /api/auth/logout-all revokes the requesting session family but skips older session_family records for the same user.",
+      "expected_result": "All sessions for the authenticated user are revoked.",
+      "actual_result": "Secondary device continues refreshing tokens cleanly.",
+      "category": "authentication_authorization",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-012",
+      "title": "TypeError reading user.role in requireWorkspaceMember",
+      "description": "Stack trace in auth middleware:\nTypeError: Cannot read properties of undefined (reading 'role')\n  at requireWorkspaceMember (backend/src/middleware/authorize.ts:48:21)",
+      "expected_result": "Missing auth context returns HTTP 401 Unauthorized.",
+      "actual_result": "Unhandled TypeError returns HTTP 500 when middleware runs out of order.",
+      "category": "authentication_authorization",
+      "difficulty": "stack_trace",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-013",
+      "title": "Invited member sees 404 after accepting valid token",
+      "description": "Accepting workspace invitation creates active workspace_members row with joined_at NULL, failing subsequent membership check.",
+      "expected_result": "Active membership requires non-null joined_at timestamp.",
+      "actual_result": "Middleware treats member as still pending.",
+      "category": "authentication_authorization",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-014",
+      "title": "Registration rejects hyphenated last name initials check",
+      "description": "Initial generator creates 5 characters for long multi-word names, causing failure against initials validation on sign up.",
+      "expected_result": "Registration clamps initials to at most 4 uppercase characters.",
+      "actual_result": "POST /api/auth/register fails during user creation.",
+      "category": "authentication_authorization",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-015",
+      "title": "Login stuck when account deactivated mid-session",
+      "description": "Suspended user account keeps returning stale profile until refresh triggers DB check instead of failing immediately.",
+      "expected_result": "authenticate middleware rejects inactive users on every protected request.",
+      "actual_result": "Suspended user accesses dashboard briefly.",
+      "category": "authentication_authorization",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-016",
+      "title": "Origin header check rejects local Vite preview port 4173",
+      "description": "Auth mutation Origin validator compares strictly against single CORS_ORIGIN string and blocks secondary local preview origin during login test.",
+      "expected_result": "Allowed origins list permits configured dev/preview origins cleanly.",
+      "actual_result": "POST /api/auth/refresh fails with HTTP 403 Invalid origin.",
+      "category": "authentication_authorization",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-017",
+      "title": "Single session revocation revokes wrong token generation",
+      "description": "DELETE /api/auth/sessions/:sessionId checks row id instead of session_family_id, returning 404 for rotated sessions.",
+      "expected_result": "Revoking a listed session invalidates the active family row.",
+      "actual_result": "Server returns HTTP 404 Session not found after one refresh cycle.",
+      "category": "authentication_authorization",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-018",
+      "title": "Password reset or login 403 loop",
+      "description": "Need login fixed, CSRF rejected continuously on Safari private mode.",
+      "expected_result": null,
+      "actual_result": null,
+      "category": "authentication_authorization",
+      "difficulty": "short_incomplete",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-019",
+      "title": "PATCH /api/bugs/:bugId clears module_name when omitted",
+      "description": "Bug update controller sets module_name to null whenever partial PATCH JSON omits moduleName key.",
+      "expected_result": "Omitted optional fields remain unchanged on PATCH.",
+      "actual_result": "Existing module tag disappears after editing bug title.",
+      "category": "api_backend_errors",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-020",
+      "title": "Archiving already-archived project returns 500 instead of 409",
+      "description": "POST /api/projects/:projectId/archive throws unhandled error when called twice in rapid succession.",
+      "expected_result": "Second archive attempt returns HTTP 409 Conflict cleanly.",
+      "actual_result": "Global error middleware returns 500 Internal Server Error.",
+      "category": "api_backend_errors",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-021",
+      "title": "Bug search endpoint throws ZodError on whitespace query",
+      "description": "GET /api/projects/:projectId/bugs?search=%20%20 fails validation instead of normalizing empty search strings to undefined.",
+      "expected_result": "Whitespace-only search falls back to unfiltered list.",
+      "actual_result": "API responds with HTTP 400 validation error.",
+      "category": "api_backend_errors",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-022",
+      "title": "Status transition allows resolved back to resolved without idempotency",
+      "description": "PATCH /api/bugs/:bugId/status records duplicate activity events when payload repeats current bug status.",
+      "expected_result": "No-op status updates return 200 without duplicate timeline rows.",
+      "actual_result": "Activity log floods with redundant status_changed events.",
+      "category": "api_backend_errors",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-023",
+      "title": "Cannot parse malformed JSON body safely in Express middleware",
+      "description": "SyntaxError: Unexpected token '}' in JSON at position 42\n  at JSON.parse (<anonymous>)\n  at createStrictJsonParser (backend/src/app.ts:31)",
+      "expected_result": "Client receives 400 Bad Request with structured JSON error.",
+      "actual_result": "Express emits plain HTML 400 trace in non-JSON handler.",
+      "category": "api_backend_errors",
+      "difficulty": "stack_trace",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-024",
+      "title": "Similarity proxy endpoint mishandles non-JSON 502 from ML upstream",
+      "description": "When reverse proxy returns plain text Bad Gateway instead of FastAPI JSON, mlClient.service crashes with unhandled SyntaxError.",
+      "expected_result": "Node backend wraps upstream non-JSON response into structured 502 Service Unavailable payload.",
+      "actual_result": "Route throws uncaught JSON parse exception.",
+      "category": "api_backend_errors",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "Backend Express HTTP client error handling bug when parsing upstream response."
+    },
+    {
+      "example_id": "CLF-025",
+      "title": "Workspace archive endpoint rejects description over 100 chars improperly",
+      "description": "Validator enforces overly strict length cap on workspace description update and drops valid multiline release notes.",
+      "expected_result": "PATCH /api/workspaces/:workspaceId allows descriptions up to schema limit.",
+      "actual_result": "400 Validation error returned for 180-character description.",
+      "category": "api_backend_errors",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-026",
+      "title": "Reproduction step reorder API off-by-one step_order response",
+      "description": "Calling PUT /api/bugs/:bugId/steps/reorder responds with pre-reorder array instead of freshly sorted stepOrder.",
+      "expected_result": "API response matches persisted database stepOrder sequence.",
+      "actual_result": "JSON response returns stale array ordering until next GET.",
+      "category": "api_backend_errors",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-027",
+      "title": "Health endpoint reports wrong degraded code during ML timeout",
+      "description": "GET /api/health marks core database status down when optional subsystem probe fails inside try block.",
+      "expected_result": "Health endpoint isolates optional checks from PostgreSQL connectivity status.",
+      "actual_result": "Load balancer receives HTTP 503 falsely.",
+      "category": "api_backend_errors",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-028",
+      "title": "Project creation API strips hyphen in issue prefix wrongly",
+      "description": "Server-side Zod transform removes numeric suffixes from valid prefixes like API2 before inserting project row.",
+      "expected_result": "Alphanumeric issue prefixes like API2 are preserved uppercase.",
+      "actual_result": "Created project receives API instead of API2.",
+      "category": "api_backend_errors",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-029",
+      "title": "500 on PUT /api/bugs/:bugId/comments/:commentId",
+      "description": "Editing a comment throws 500 when commentId UUID doesn't belong to bugId.",
+      "expected_result": "Return 404 Not Found.",
+      "actual_result": "Server crashes with 500.",
+      "category": "api_backend_errors",
+      "difficulty": "short_incomplete",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-030",
+      "title": "Assignee update accepts empty string instead of null",
+      "description": "Sending { assigneeId: '' } to PATCH /api/bugs/:bugId/assign throws UUID validation error rather than unassigning cleanly or rejecting clearly.",
+      "expected_result": "Explicit null unassigns, empty string produces clear field-level validation message.",
+      "actual_result": "Generic 400 without path detail.",
+      "category": "api_backend_errors",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-031",
+      "title": "Checklist toggle returns 404 for newly created item inside same second",
+      "description": "Controller parses boolean isCompleted via string coercion bug making false turn truthy.",
+      "expected_result": "Boolean false unchecks checklist item.",
+      "actual_result": "API saves is_completed = true regardless of payload value.",
+      "category": "api_backend_errors",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-032",
+      "title": "Pagination returns totalPages = 0 when bug count is zero",
+      "description": "GET /api/projects/:projectId/bugs sets pagination.totalPages to 0 instead of 1 on empty bug queues, breaking page boundary guards.",
+      "expected_result": "Empty result sets report clean pagination metadata.",
+      "actual_result": "totalPages = 0 triggers Invalid page number on client retry.",
+      "category": "api_backend_errors",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-033",
+      "title": "Soft delete endpoint allows deleting closed debugging room attachment",
+      "description": "Bug soft-delete route forgets to invoke room cleanup hook, leaving closed room metadata inconsistent.",
+      "expected_result": "Controller coordinates bug soft delete cleanly.",
+      "actual_result": "Room API returns orphan 404 error when navigating back.",
+      "category": "api_backend_errors",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-034",
+      "title": "Express route param order shadows summary endpoint",
+      "description": "GET /api/projects/:projectId matches /api/projects/overview before overview handler if mounted after dynamic param router.",
+      "expected_result": "Overview route matches exact static path.",
+      "actual_result": "Router returns Invalid project UUID format.",
+      "category": "api_backend_errors",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-035",
+      "title": "Unhandled Promise Rejection in bugController",
+      "description": "Missing await inside asyncHandler causes Express error handler skip on PATCH /api/bugs/:bugId.",
+      "expected_result": "Errors forward to centralized error middleware.",
+      "actual_result": "Node process logs UnhandledPromiseRejection.",
+      "category": "api_backend_errors",
+      "difficulty": "stack_trace",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-036",
+      "title": "GET /api/projects returns 500 on archived filter",
+      "description": "Backend fails parsing includeArchived=true boolean flag.",
+      "expected_result": null,
+      "actual_result": "500 response.",
+      "category": "api_backend_errors",
+      "difficulty": "short_incomplete",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-037",
+      "title": "Composite foreign key rejects valid comment attachment cross-project",
+      "description": "Inserting into bug_attachments fails with PostgreSQL error 23503 when bug_id exists without matching workspace_id tuple.",
+      "expected_result": "Service passes authoritative bug workspace_id and project_id into INSERT.",
+      "actual_result": "DB rejects insert with foreign key violation bug_attachments_comment_fk.",
+      "category": "database_issues",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-038",
+      "title": "Deadlock when two moderators reorder checklist items simultaneously",
+      "description": "PostgreSQL throws SQLSTATE 40P01 deadlock detected when transaction acquires conflicting row locks on bug_checklist_items.",
+      "expected_result": "Row locks acquired in deterministic step_order/id order.",
+      "actual_result": "Transaction aborts with deadlock error.",
+      "category": "database_issues",
+      "difficulty": "stack_trace",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-039",
+      "title": "Migration runner marks partial transaction applied after failure",
+      "description": "If a SQL statement raises syntax error mid-file without rollback guard, schema_migrations could drift on partial runs.",
+      "expected_result": "Failed migration rolls back completely without inserting into schema_migrations.",
+      "actual_result": "Manual recovery needed before next startup.",
+      "category": "database_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-040",
+      "title": "Trigger blocks safe issue_prefix rename before first bug created",
+      "description": "Project issue_prefix immutability trigger rejects prefix edits on projects that have only soft-deleted bugs or zero bugs.",
+      "expected_result": "Prefix edit allowed when zero active bugs exist (per policy).",
+      "actual_result": "PL/pgSQL trigger raises exception unnecessarily.",
+      "category": "database_issues",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-041",
+      "title": "updated_at timestamp stops advancing on partial SQL update",
+      "description": "Custom SQL update against debugging_rooms omits updated_at trigger coverage cleanly on direct psql maintenance script.",
+      "expected_result": "set_updated_at() trigger fires automatically on UPDATE.",
+      "actual_result": "updated_at retains original creation timestamp.",
+      "category": "database_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-042",
+      "title": "SQL constraint 23505 on concurrent issue_number increment",
+      "description": "Two concurrent POST /api/projects/:projectId/bugs transactions compute identical issue_number before projects.next_issue_number row lock commits.",
+      "expected_result": "Atomic UPDATE ... RETURNING allocates unique sequential issue_number under concurrency.",
+      "actual_result": "Second transaction aborts with unique_violation bug_reports_proj_num_uq.",
+      "category": "database_issues",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-043",
+      "title": "Parameterized query fails PostgreSQL parameter type deduction ($3)",
+      "description": "error: inconsistent types deduced for parameter $3\n  at Pool.query (node_modules/pg/lib/client.js:526:17)",
+      "expected_result": "Explicit ::text or ::uuid cast resolves PostgreSQL bind types unambiguously.",
+      "actual_result": "Verification SQL script crashes during prepare.",
+      "category": "database_issues",
+      "difficulty": "stack_trace",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-044",
+      "title": "Bug counts include soft-deleted records in project summary query",
+      "description": "Aggregate COUNT(*) query on bug_reports omits AND deleted_at IS NULL predicate on project overview panel.",
+      "expected_result": "Soft-deleted bugs are excluded from open/total bug counts.",
+      "actual_result": "Deleted bugs inflate project statistics.",
+      "category": "database_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-045",
+      "title": "Chat message pagination misses messages sharing same millisecond",
+      "description": "Passing ISO created_at string through JavaScript Date drops Postgres sub-millisecond precision in keyset WHERE clause.",
+      "expected_result": "Microseconds preserved in SQL cursor comparison.",
+      "actual_result": "Messages inserted inside identical millisecond vanish on older-messages fetch.",
+      "category": "database_issues",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "Root cause is PostgreSQL TIMESTAMPTZ microsecond truncation in SQL keyset cursor."
+    },
+    {
+      "example_id": "CLF-046",
+      "title": "pg.Pool connection leaks when error thrown inside manual BEGIN block",
+      "description": "PoolClient acquired via pool.connect() lacks client.release() in finally when early return executes after query error.",
+      "expected_result": "Pool client is always released back to pool even on failure.",
+      "actual_result": "Pool max connections starve under repeated errors.",
+      "category": "database_issues",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-047",
+      "title": "CHECK constraint fails for bug status closed without closed_at",
+      "description": "Transitioning bug to status='closed' omits setting closed_at = NOW(), triggering bug_reports_closed_ts_chk.",
+      "expected_result": "Status update sets closed_at whenever status transitions to closed.",
+      "actual_result": "PostgreSQL rejects UPDATE with check_violation (23514).",
+      "category": "database_issues",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-048",
+      "title": "Foreign key ON DELETE CASCADE wipes audit author accidentally",
+      "description": "Deleting test user removes historical bug_activity_events instead of setting actor_id NULL per retention policy.",
+      "expected_result": "Activity timeline preserves event history with actor_id = NULL.",
+      "actual_result": "Audit history rows vanish alongside deleted user.",
+      "category": "database_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-049",
+      "title": "PostgreSQL ECONNREFUSED on pool init",
+      "description": "Database connection fails immediately when DB_PORT mismatches 5432 in local env.",
+      "expected_result": "Connects to PostgreSQL 17 instance.",
+      "actual_result": "ERR_CONNECTION_REFUSED on startup.",
+      "category": "database_issues",
+      "difficulty": "short_incomplete",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-050",
+      "title": "Case-sensitive email index allows duplicate user rows",
+      "description": "Functional LOWER(email) unique index missing on staging import allows Alice@example.com and alice@example.com simultaneously.",
+      "expected_result": "Case-insensitive uniqueness enforced at database level.",
+      "actual_result": "Duplicate email accounts created.",
+      "category": "database_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-051",
+      "title": "Rollback test leaves partial workspace_members row on crash",
+      "description": "Auto-commit runs OUTSIDE BEGIN block because helper passed pool.query instead of transaction client.",
+      "expected_result": "Workspace and owner membership insert atomically in single transaction.",
+      "actual_result": "Orphaned workspace row remains after second query error.",
+      "category": "database_issues",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-052",
+      "title": "SSL handshake error connecting pg driver to local DB",
+      "description": "Setting DB_SSL=true against local non-TLS Postgres 17 fails with 'The server does not support SSL connections'.",
+      "expected_result": "Clean connection when TLS disabled locally.",
+      "actual_result": "Database health check stays red.",
+      "category": "database_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-053",
+      "title": "JSONB old_value comparison breaks activity filter",
+      "description": "SQL query filters bug_activity_events using raw text operator instead of JSONB extraction on field_name metadata.",
+      "expected_result": "Query returns exact status transition history rows.",
+      "actual_result": "Empty result returned for JSONB filter.",
+      "category": "database_issues",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-054",
+      "title": "Postgres server_version_num preflight check missing on CLI run",
+      "description": "Running migration helper without version check attempts unsupported column-level ON DELETE SET NULL syntax on older DB.",
+      "expected_result": "Preflight aborts clearly before DDL execution if version < 15.",
+      "actual_result": "Cryptic syntax error thrown mid-migration.",
+      "category": "database_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-055",
+      "title": "Bug filter dropdown resets after inline assignee change",
+      "description": "Changing a bug assignee on BugReportsPage triggers full list reload and resets active severity filter back to 'All'.",
+      "expected_result": "Selected filter state persists cleanly when bug rows refresh.",
+      "actual_result": "Filters clear unexpectedly and user loses filtered queue.",
+      "category": "ui_frontend_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-056",
+      "title": "Long stack trace overflows horizontal card container on BugDetailPage",
+      "description": "Preformatted error text lacks overflow-x-auto or break-words, pushing action buttons off the right viewport edge on 768px tablets.",
+      "expected_result": "Code blocks wrap or scroll horizontally inside glass card bounds.",
+      "actual_result": "Entire page scrolls horizontally on tablet layout.",
+      "category": "ui_frontend_issues",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-057",
+      "title": "Sidebar active navigation pill highlights two routes simultaneously",
+      "description": "NavLink matching on /projects highlights both Dashboard and Projects when trailing slash appears in URL.",
+      "expected_result": "Only current active sidebar route displays violet accent state.",
+      "actual_result": "Multiple navigation links look active at once.",
+      "category": "ui_frontend_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-058",
+      "title": "TypeError rendering SimilarBugsPanel when severity badge unknown",
+      "description": "TypeError: Cannot read properties of undefined (reading 'className')\n  at BugSeverityBadge (frontend/src/components/bugs/BugBadges.tsx:24:14)",
+      "expected_result": "Badge helper renders neutral fallback style safely.",
+      "actual_result": "React error boundary crashes the bug creation panel.",
+      "category": "ui_frontend_issues",
+      "difficulty": "stack_trace",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-059",
+      "title": "Mobile navigation drawer fails to close after clicking Settings link",
+      "description": "On 375px screen width, selecting Settings from mobile slide-over sidebar navigates route but leaves backdrop overlay covering viewport.",
+      "expected_result": "Mobile sidebar closes automatically on route navigation.",
+      "actual_result": "User must manually tap close icon before clicking page controls.",
+      "category": "ui_frontend_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-060",
+      "title": "Workspace switcher dropdown clips behind sticky TopNavbar blur",
+      "description": "Z-index stacking context created by backdrop-blur header clips workspace dropdown menu below bento KPI cards.",
+      "expected_result": "Dropdown menu renders above main dashboard content.",
+      "actual_result": "Bottom two workspaces are hidden behind KPI cards.",
+      "category": "ui_frontend_issues",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-061",
+      "title": "Checklist progress bar shows NaN% when all items deleted",
+      "description": "Deleting final investigation checklist row evaluates 0 / 0 completion percentage and displays NaN% briefly before hiding bar.",
+      "expected_result": "Progress bar shows 0% or hides cleanly on zero items.",
+      "actual_result": "UI flashes 'NaN% complete' badge.",
+      "category": "ui_frontend_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-062",
+      "title": "Form error banner remains visible after user corrects bug title",
+      "description": "Validation banner on CreateBugModal stays pinned after user enters valid 10-character title until next submit click.",
+      "expected_result": "Error state clears when user edits invalid field.",
+      "actual_result": "Confusing stale error alert stays onscreen.",
+      "category": "ui_frontend_issues",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-063",
+      "title": "TopNavbar health dot stays green when API offline locally",
+      "description": "Frontend state retains initial /api/health result instead of updating offline indicator when subsequent health poll fails.",
+      "expected_result": "Health indicator accurately switches to warning/error state when unreachable.",
+      "actual_result": "Header displays stale 'Database Connected' badge.",
+      "category": "ui_frontend_issues",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "UI polling state management bug in TopNavbar component."
+    },
+    {
+      "example_id": "CLF-064",
+      "title": "Select project dropdown missing default selection on /bugs reload",
+      "description": "Reloading /bugs?projectId=... mounts BugReportsPage before projects fetch resolves, resetting URL query param to first project.",
+      "expected_result": "Requested projectId query parameter remains selected once projects finish loading.",
+      "actual_result": "Page switches unexpectedly to default alphabetical project.",
+      "category": "ui_frontend_issues",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-065",
+      "title": "Broken mobile spacing on Landing hero",
+      "description": "Cards overlap slightly at 360px viewport on LandingPage.tsx.",
+      "expected_result": "Clean stacked layout.",
+      "actual_result": "Visual overlap.",
+      "category": "ui_frontend_issues",
+      "difficulty": "short_incomplete",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-066",
+      "title": "Keyboard Escape fails to close attachment preview modal",
+      "description": "Opening image preview modal on BugDetailPage traps focus correctly on click, yet pressing Escape does nothing.",
+      "expected_result": "Pressing Escape dismisses preview dialog.",
+      "actual_result": "User must locate tiny close X button with mouse.",
+      "category": "ui_frontend_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-067",
+      "title": "Chat message textarea does not clear after Enter submit",
+      "description": "Sending message in RoomChatPanel.tsx via Enter key leaves message draft inside controlled textarea while inserting newline.",
+      "expected_result": "Input resets to empty string after message dispatch.",
+      "actual_result": "Previously sent sentence stays in input box.",
+      "category": "ui_frontend_issues",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "Frontend controlled input/Enter key handler bug inside RoomChatPanel."
+    },
+    {
+      "example_id": "CLF-068",
+      "title": "Empty state illustration flashes momentarily before data loads",
+      "description": "ProjectsPage renders 'No projects yet' card for 300ms while initial GET /api/workspaces/:id/projects is still pending.",
+      "expected_result": "Loading skeleton displays until request finishes.",
+      "actual_result": "Flickering empty state causes jarring UX jump.",
+      "category": "ui_frontend_issues",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-069",
+      "title": "User initials avatar clips off center inside TopNavbar pill",
+      "description": "Missing flex-shrink-0 on circular avatar chip squashes avatar into narrow oval when user fullName exceeds 30 characters.",
+      "expected_result": "Avatar stays crisp 32x32 circle.",
+      "actual_result": "Circular avatar becomes distorted oval.",
+      "category": "ui_frontend_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-070",
+      "title": "Copy issue key button gives no visual copied confirmation",
+      "description": "Clicking copy icon next to DBG-14 writes text to clipboard silently without updating tooltip or check icon.",
+      "expected_result": "Shows brief 'Copied' checkmark feedback.",
+      "actual_result": "User clicks repeatedly thinking action failed.",
+      "category": "ui_frontend_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-071",
+      "title": "React warning: each child in checklist should have unique key",
+      "description": "Console error on BugChecklistPanel.tsx:\nWarning: Encountered two children with the same key, `undefined`\n  at BugChecklistPanel (BugChecklistPanel.tsx:63)",
+      "expected_result": "Clean React render with zero key warnings.",
+      "actual_result": "Stale checkbox states attach to wrong checklist items.",
+      "category": "ui_frontend_issues",
+      "difficulty": "stack_trace",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-072",
+      "title": "Dark contrast too dim on table muted dates",
+      "description": "Timestamp column on BugReportsPage unreadable on low-brightness monitors.",
+      "expected_result": null,
+      "actual_result": null,
+      "category": "ui_frontend_issues",
+      "difficulty": "short_incomplete",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-073",
+      "title": "Bug search query slows to 4.5s across 50,000 bug reports",
+      "description": "ILIKE '%term%' search against bug_reports.title triggers sequential table scan in PostgreSQL once project exceeds 50k bugs.",
+      "expected_result": "Search completes under 150ms using trigram GIN index.",
+      "actual_result": "GET /api/projects/:projectId/bugs stalls for over 4 seconds.",
+      "category": "performance_issues",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "Primary symptom is SQL query latency / missing index performance degradation."
+    },
+    {
+      "example_id": "CLF-074",
+      "title": "N+1 queries loading reporter details for activity timeline",
+      "description": "Bug activity service executes one SELECT * FROM users query per timeline event instead of batching via JOIN or IN.",
+      "expected_result": "Timeline loads in 1–2 bounded queries regardless of event count.",
+      "actual_result": "Bugs with 200 events fire 201 separate database round trips.",
+      "category": "performance_issues",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-075",
+      "title": "Dashboard sluggish scrolling when backdrop-blur covers 40 cards",
+      "description": "Rendering 40 stacked translucent glass cards with backdrop-blur-xl drops browser frame rate to 12 FPS on integrated GPUs.",
+      "expected_result": "Smooth 60 FPS dashboard scroll performance.",
+      "actual_result": "Noticeable scrolling jank and GPU spike.",
+      "category": "performance_issues",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "Root cause is rendering/GPU frame-rate performance bottleneck rather than layout defect."
+    },
+    {
+      "example_id": "CLF-076",
+      "title": "Similarity check exceeds 3-second timeout on large project backlog",
+      "description": "POST /api/projects/:projectId/bugs/similarity loads 5,000 full descriptions synchronously and hits ML_SERVICE_TIMEOUT_MS=3000.",
+      "expected_result": "Backend bounds candidate window cleanly and responds in <400ms.",
+      "actual_result": "Endpoint returns 504 Gateway Timeout under large backlogs.",
+      "category": "performance_issues",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-077",
+      "title": "Memory usage grows steadily inside Node process during room chat stress test",
+      "description": "RoomTypingManager map retains timer handles if custom disconnect edge case skips clearing map entries, increasing heap by 150MB/hour.",
+      "expected_result": "Heap memory plateaus once rooms disconnect cleanly.",
+      "actual_result": "Process eventually hits V8 heap out-of-memory threshold.",
+      "category": "performance_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-078",
+      "title": "Keystroke lag typing into bug description field",
+      "description": "Typing rapidly inside BugReportsPage re-renders the full 200-row bug table on every single character change in modal state.",
+      "expected_result": "Isolated form state keeps typing instant with <16ms input latency.",
+      "actual_result": "250ms visible lag per keystroke.",
+      "category": "performance_issues",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-079",
+      "title": "Frontend production bundle pulls entire Lucide icon library twice",
+      "description": "Vite bundle chunk hits 1.8 MB uncompressed, delaying initial dashboard load over 3G connections by 4 seconds.",
+      "expected_result": "Tree-shaken production JS stays compact (<600 KB).",
+      "actual_result": "Initial bundle size bloats and slows cold page loads.",
+      "category": "performance_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-080",
+      "title": "Presence broadcast O(N^2) work when 80 tabs join same room",
+      "description": "Room join loop re-queries database membership inside broadcast callback for every connected socket in the room.",
+      "expected_result": "Presence fan-out reuses single snapshot per join event.",
+      "actual_result": "CPU spikes to 100% during load test.",
+      "category": "performance_issues",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-081",
+      "title": "TF-IDF dense conversion exhausts FastAPI worker RAM",
+      "description": "Calling .toarray() instead of sparse CSR dot product allocates 900 MB matrix on big synthetic test.",
+      "expected_result": "Sparse matrix cosine computation completes in <10 MB RAM.",
+      "actual_result": "Memory spike triggers OOM kill.",
+      "category": "performance_issues",
+      "difficulty": "stack_trace",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-082",
+      "title": "CSV export blocks Node event loop for 8 seconds",
+      "description": "Synchronous string concatenation over 30,000 activity rows freezes incoming /api/health checks during report download.",
+      "expected_result": "Streaming export preserves responsive event loop latency.",
+      "actual_result": "All concurrent requests stall until download builds.",
+      "category": "performance_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-083",
+      "title": "Excessive /api/auth/me polling fires 10 requests per second",
+      "description": "Missing dependency array on useEffect inside WorkspaceContext triggers tight HTTP refetch loop.",
+      "expected_result": "Workspace profile loads once on auth hydration.",
+      "actual_result": "Browser Network tab shows hundreds of requests flooding backend.",
+      "category": "performance_issues",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-084",
+      "title": "PostgreSQL checkpoint I/O spikes slow bug creation",
+      "description": "Bulk activity insert lacks batching during migration test, raising P99 latency from 25ms to 950ms.",
+      "expected_result": "Consistent P99 latency under 100ms.",
+      "actual_result": "Write spikes cause noticeable pauses.",
+      "category": "performance_issues",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-085",
+      "title": "Image thumbnails load full 8MB PNGs inside comment list",
+      "description": "Attachments gallery downloads full-resolution uploads for tiny 64px preview boxes.",
+      "expected_result": "Bandwidth-efficient previews load rapidly.",
+      "actual_result": "Opening a bug with 10 screenshots downloads 80MB.",
+      "category": "performance_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-086",
+      "title": "Slow loading on Projects page",
+      "description": "Takes 6+ seconds to open Projects tab on workspace with 400 projects.",
+      "expected_result": "Opens under 500ms.",
+      "actual_result": "Extremely slow page load.",
+      "category": "performance_issues",
+      "difficulty": "short_incomplete",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-087",
+      "title": "Socket reconnect thundering herd overwhelms auth table",
+      "description": "All 500 clients reconnect at exact 1000ms mark without jitter after server restart, flooding PostgreSQL session lookups.",
+      "expected_result": "Randomized reconnection jitter smooths traffic burst.",
+      "actual_result": "DB CPU saturates for 20 seconds.",
+      "category": "performance_issues",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-088",
+      "title": "Unbounded candidate description text bloats similarity request CPU",
+      "description": "Similarity pre-fetch reads full 50KB trace dumps without truncation before tokenization, tripling scoring latency.",
+      "expected_result": "Predictable sub-200ms tokenization latency.",
+      "actual_result": "Scoring request latency climbs steadily.",
+      "category": "performance_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-089",
+      "title": "User in Workspace B can download Workspace A attachment by UUID",
+      "description": "GET /api/attachments/:attachmentId validates attachment UUID existence without checking active workspace membership against bug workspace_id.",
+      "expected_result": "Cross-workspace attachment access is denied with 403/404.",
+      "actual_result": "Authenticated outsider downloads confidential screenshot.",
+      "category": "security_issues",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "Cross-tenant authorization/data isolation vulnerability."
+    },
+    {
+      "example_id": "CLF-090",
+      "title": "Stored XSS executes script tag inside uploaded HTML log preview",
+      "description": "Uploading malicious text file containing <img src=x onerror=alert(document.domain)> executes inline script if served with permissive Content-Type.",
+      "expected_result": "Attachment downloads enforce X-Content-Type-Options: nosniff and safe disposition.",
+      "actual_result": "Browser executes arbitrary JavaScript in origin context.",
+      "category": "security_issues",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "Security vulnerability (stored XSS) even though triggered via attachment preview."
+    },
+    {
+      "example_id": "CLF-091",
+      "title": "Structured error log leaks raw X-ML-API-Key header on failure",
+      "description": "HTTP client exception logger dumps Axios/fetch request headers object into stdout when ML service connection resets.",
+      "expected_result": "Secrets and internal API keys are always redacted from logs.",
+      "actual_result": "ML_INTERNAL_API_KEY appears in plain text error logs.",
+      "category": "security_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-092",
+      "title": "Rate limiter bypassed via spoofed X-Forwarded-For IP header",
+      "description": "Auth login rate limiter trusts arbitrary X-Forwarded-For header without trust-proxy hardening, allowing unlimited brute-force guesses.",
+      "expected_result": "Rate limit key uses verified client IP or socket address cleanly.",
+      "actual_result": "Attacker rotates X-Forwarded-For to evade HTTP 429 lockout.",
+      "category": "security_issues",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-093",
+      "title": "Path traversal bypasses upload filename sanitization on Windows",
+      "description": "Submitted filename `..\\..\\backend\\.env` strips forward slashes only, allowing directory escape outside upload root.",
+      "expected_result": "Storage writes strictly generated UUID filenames outside path influence.",
+      "actual_result": "Backslash path segments reach unintended folder.",
+      "category": "security_issues",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "Security vulnerability (path traversal) over storage feature."
+    },
+    {
+      "example_id": "CLF-094",
+      "title": "Unauthenticated room socket broadcast leaks live bug title",
+      "description": "Room error telemetry emits bug key and title to socket before room authorization callback completes.",
+      "expected_result": "No project/bug details leak before authorization passes.",
+      "actual_result": "Unauthorized socket learns bug title from error metadata.",
+      "category": "security_issues",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-095",
+      "title": "password_hash column accidentally serialized in comment author join",
+      "description": "SELECT u.* query in experimental bug export includes user password_hash column in JSON payload.",
+      "expected_result": "User queries explicitly project safe columns only (never password_hash).",
+      "actual_result": "Argon2id hashes expose inside API response.",
+      "category": "security_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-096",
+      "title": "SVG image upload permits inline onload script payload",
+      "description": "If image/svg+xml is permitted alongside PNG/JPEG without sanitization, uploaded SVG triggers script execution when opened directly.",
+      "expected_result": "Only safe raster image formats and strictly escaped/sandboxed downloads allowed.",
+      "actual_result": "Uploaded SVG executes script under app origin.",
+      "category": "security_issues",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-097",
+      "title": "Open redirect via login returnUrl parameter",
+      "description": "Navigating to /login?returnUrl=https://evil.example redirects authenticated user off-site immediately after sign in.",
+      "expected_result": "Post-login redirect restricts returnUrl strictly to relative internal paths.",
+      "actual_result": "External phishing domain opens with user navigation.",
+      "category": "security_issues",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-098",
+      "title": "Invitation token passed in clear text inside server info log",
+      "description": "Development helper logs full raw invitation token instead of redacting secret before console output.",
+      "expected_result": "Raw invitation tokens are never emitted to persistent logs.",
+      "actual_result": "Anyone reading log files can hijack workspace invites.",
+      "category": "security_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-099",
+      "title": "SQL injection risk if dynamic sort column bypasses whitelist",
+      "description": "Passing unsanitized sortBy query param directly into template ORDER BY string allows arbitrary SQL injection probe.",
+      "expected_result": "All SQL identifiers map through strict allowlist lookup.",
+      "actual_result": "Custom sort param causes SQL syntax error probe.",
+      "category": "security_issues",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-100",
+      "title": "Privilege escalation: workspace member promotes self to admin",
+      "description": "Role update endpoint validates requester workspace membership without checking requester role is owner/admin.",
+      "expected_result": "Only owner/admin can modify member roles.",
+      "actual_result": "Standard member upgrades own role via PATCH payload.",
+      "category": "security_issues",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "Horizontal/vertical privilege escalation security flaw."
+    },
+    {
+      "example_id": "CLF-101",
+      "title": "Missing HttpOnly flag on cookie in fallback config",
+      "description": "Refresh cookie utility clears HttpOnly when secure mode is false in one branch, exposing db_refresh_token to document.cookie.",
+      "expected_result": "db_refresh_token always enforces HttpOnly: true in all environments.",
+      "actual_result": "JavaScript can read refresh token from browser console.",
+      "category": "security_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-102",
+      "title": "Viewer sees deleted workspace names in global error response",
+      "description": "Unauthorized workspace lookup returns detailed workspace name inside 403 message enabling resource enumeration.",
+      "expected_result": "Unauthorized users receive generic access denied / not found response.",
+      "actual_result": "Private workspace title disclosed in error JSON.",
+      "category": "security_issues",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-103",
+      "title": "XSS vulnerability in markdown comment",
+      "description": "Possible javascript: URI allowed in bug comment link.",
+      "expected_result": "Block unsafe URI schemes.",
+      "actual_result": "Alert fires on click.",
+      "category": "security_issues",
+      "difficulty": "short_incomplete",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-104",
+      "title": "ML internal endpoint accepts timing-unsafe string comparison",
+      "description": "FastAPI auth check compares X-ML-API-Key using `==` instead of `hmac.compare_digest`.",
+      "expected_result": "Constant-time secret comparison via hmac.compare_digest.",
+      "actual_result": "Timing side-channel theoretically exposed.",
+      "category": "security_issues",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-105",
+      "title": "WebP evidence screenshot fails magic-byte signature validation",
+      "description": "Uploading valid .webp screenshot passes extension whitelist yet fails RIFF/WEBP magic-byte check with HTTP 400.",
+      "expected_result": "Valid WebP image uploads cleanly and stores metadata in bug_attachments.",
+      "actual_result": "Server rejects valid image as corrupted binary.",
+      "category": "file_upload_storage",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-106",
+      "title": "Downloaded MP4 attachment truncated at 64KB in Express stream",
+      "description": "Evidence file download route closes write response before fs.createReadStream finishes flushing large video chunks.",
+      "expected_result": "Entire recorded screen capture downloads with exact byte size.",
+      "actual_result": "Media player refuses to open truncated MP4.",
+      "category": "file_upload_storage",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-107",
+      "title": "Orphan attachment file remains on disk after deleting evidence item",
+      "description": "DELETE /api/bugs/:bugId/attachments/:attachmentId removes PostgreSQL row cleanly without unlinking blob from uploads directory.",
+      "expected_result": "Both metadata record and stored file are cleaned up.",
+      "actual_result": "Disk usage grows with deleted temporary files.",
+      "category": "file_upload_storage",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-108",
+      "title": "ENOENT error reading stored log file when cwd changes",
+      "description": "Error: ENOENT: no such file or directory, open 'uploads/9a3f...log'\n  at attachmentService.streamFile (backend/src/services/bugCollaboration.service.ts:212)",
+      "expected_result": "Attachment storage resolves absolute configured upload root consistently.",
+      "actual_result": "Downloads break depending on launch working directory.",
+      "category": "file_upload_storage",
+      "difficulty": "stack_trace",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-109",
+      "title": "413 Payload Too Large shows raw HTML instead of friendly JSON",
+      "description": "Uploading a 25MB trace zip hits Express body/multer limit and returns unstyled HTML error page.",
+      "expected_result": "Backend returns structured 413 message showing max file size allowance.",
+      "actual_result": "Frontend displays unexpected parse error toast.",
+      "category": "file_upload_storage",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "Upload middleware Multer limit error handling."
+    },
+    {
+      "example_id": "CLF-110",
+      "title": "Renamed .exe disguised as .png slips past filename check",
+      "description": "Upload filter checked filename suffix before inspecting file header signature bytes on disk buffer.",
+      "expected_result": "Magic-byte inspection rejects disguised executable payloads cleanly.",
+      "actual_result": "Non-PNG bytes pass validation.",
+      "category": "file_upload_storage",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-111",
+      "title": "JSON log evidence preview displays [object Object]",
+      "description": "Uploading config.json with application/json Content-Type renders parsed object instead of raw text inside evidence log viewer.",
+      "expected_result": "Raw UTF-8 file text displays cleanly inside preview modal.",
+      "actual_result": "Preview pane reads '[object Object]'.",
+      "category": "file_upload_storage",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-112",
+      "title": "Attachment upload fails on filenames with non-ASCII UTF-8 characters",
+      "description": "Multer latin1 header decoding garbles UTF-8 characters in stored original_filename metadata.",
+      "expected_result": "Original filename preserves UTF-8 display name accurately.",
+      "actual_result": "Mojibake characters appear in evidence list.",
+      "category": "file_upload_storage",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-113",
+      "title": "Empty 0-byte .txt file upload crashes stream validator",
+      "description": "Uploading zero-byte placeholder text file throws buffer read out of bounds inside attachment handler.",
+      "expected_result": "Zero-byte files are rejected with clear 400 Empty file message.",
+      "actual_result": "Server throws unhandled RangeError.",
+      "category": "file_upload_storage",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-114",
+      "title": "File download fails on spaces in Content-Disposition",
+      "description": "Evidence download header breaks in Firefox when original filename includes spaces without quotes.",
+      "expected_result": "Filename quoted cleanly in Content-Disposition attachment header.",
+      "actual_result": "Browser truncates downloaded filename at first space.",
+      "category": "file_upload_storage",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-115",
+      "title": "Upload button stuck after 415 unsupported type",
+      "description": "Evidence file upload rejects .bin file properly yet doesn't re-enable input for next file.",
+      "expected_result": "User can pick another file right after error.",
+      "actual_result": "Same invalid file blocks re-selection.",
+      "category": "file_upload_storage",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-116",
+      "title": "Attachment upload 500 error",
+      "description": "Screenshot upload fails with EACCES permission denied writing temp chunk.",
+      "expected_result": null,
+      "actual_result": "Upload aborted.",
+      "category": "file_upload_storage",
+      "difficulty": "short_incomplete",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-117",
+      "title": "Duplicate temporary file stays in tmpdir on validation reject",
+      "description": "Failed MIME verification leaves temp upload file uncleaned when storage uses diskDestination first.",
+      "expected_result": "Rejected uploads clean up temporary files before returning 400.",
+      "actual_result": "Temp storage fills up over time.",
+      "category": "file_upload_storage",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-118",
+      "title": "Attachment thumbnail URL missing auth Bearer handling",
+      "description": "Direct <img src='/api/attachments/...'> omits Bearer token header because browser img tags cannot attach memory JWTs.",
+      "expected_result": "Authenticated blob fetch renders thumbnail securely inside BugEvidenceSection.",
+      "actual_result": "Thumbnail shows broken image icon.",
+      "category": "file_upload_storage",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-119",
+      "title": "Closing debugging room fails to evict connected sockets",
+      "description": "After owner clicks Close Room, existing joined participants still see active room UI and can attempt chat messages until manually refreshing.",
+      "expected_result": "Server broadcasts room:closed event and transitions all connected tabs immediately.",
+      "actual_result": "Other clients remain stuck in stale active room view.",
+      "category": "realtime_communication",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-120",
+      "title": "Typing indicator flashes repeatedly while holding backspace",
+      "description": "Chat composer emits typing:start on every keydown event without client throttle, flooding Socket.IO room traffic.",
+      "expected_result": "Client throttles typing:start signals cleanly and emits typing:stop on idle/submit.",
+      "actual_result": "Socket monitor logs 20 typing events per second.",
+      "category": "realtime_communication",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-121",
+      "title": "User sees own name inside 'is typing...' banner across second tab",
+      "description": "When Developer opens two browser tabs on the same debugging room and types in Tab A, Tab B displays 'Developer is typing...'.",
+      "expected_result": "UI excludes the current authenticated user ID from typing indicator display.",
+      "actual_result": "Own user shows up in typing banner on second tab.",
+      "category": "realtime_communication",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-122",
+      "title": "Room presence count drops to zero during brief Wi-Fi blip",
+      "description": "Socket disconnect immediately removes user from RoomPresenceManager even if second socket ID remains connected in parallel tab.",
+      "expected_result": "Presence removes user only when zero active sockets remain for user+room.",
+      "actual_result": "Participant vanishes prematurely from live list.",
+      "category": "realtime_communication",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-123",
+      "title": "Reconnect catch-up duplicates last delivered chat message",
+      "description": "Client passes inclusive afterMessageId timestamp during Socket.IO reconnect sync and appends an already-rendered message twice.",
+      "expected_result": "Chat feed deduplicates messages by message UUID on reconnect catch-up.",
+      "actual_result": "Boundary message renders twice in RoomChatPanel.",
+      "category": "realtime_communication",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-124",
+      "title": "TypeError in socket disconnect handler leaves room state locked",
+      "description": "TypeError: Cannot read properties of undefined (reading 'delete')\n  at RoomTypingManager.handleDisconnect (backend/src/realtime/roomTyping.ts:94)",
+      "expected_result": "Disconnect cleans up socket typing timers gracefully even for never-joined sockets.",
+      "actual_result": "Unhandled exception crashes socket cleanup callback.",
+      "category": "realtime_communication",
+      "difficulty": "stack_trace",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-125",
+      "title": "Duplicate joined history event emitted on automatic socket retry",
+      "description": "Network flicker causes client to re-emit room:join before old socket times out, recording two participant_joined rows in session history.",
+      "expected_result": "Duplicate join within active multi-tab session deduplicates history logging cleanly.",
+      "actual_result": "Timeline clutters with repeated join/leave noise.",
+      "category": "realtime_communication",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-126",
+      "title": "Room message ack callback never resolves when database busy",
+      "description": "Emitting chat:send without acknowledgement timeout leaves UI message stuck in 'Sending...' state indefinitely.",
+      "expected_result": "Failed/timed-out emit resolves ack with clear error and allows retry.",
+      "actual_result": "Pending message hangs forever.",
+      "category": "realtime_communication",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-127",
+      "title": "Socket transport falls back permanently to polling after proxy upgrade",
+      "description": "Vite dev proxy omits ws: true on /socket.io route or misroutes upgrade frames, dropping real-time latency to HTTP polling.",
+      "expected_result": "Socket.IO upgrades seamlessly to WebSocket transport.",
+      "actual_result": "Browser stays stuck on long-polling requests.",
+      "category": "realtime_communication",
+      "difficulty": "technical_identifier",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-128",
+      "title": "Project viewer able to emit typing:start inside debugging room",
+      "description": "Socket typing handler validates room membership without blocking viewer role or chat restrictions consistently.",
+      "expected_result": "Viewers restricted from mutating room chat/typing per project RBAC policy.",
+      "actual_result": "Read-only viewer emits typing banner to contributors.",
+      "category": "realtime_communication",
+      "difficulty": "cross_category_overlap",
+      "synthetic": true,
+      "rationale": "Socket room RBAC handler inside real-time communication layer."
+    },
+    {
+      "example_id": "CLF-129",
+      "title": "Session history panel stays blank after browser refresh in room",
+      "description": "DebuggingRoomPage fetches room metadata before rejoining socket channel and skips refreshing history tab on reconnect.",
+      "expected_result": "Reconnecting socket reloads latest session history events cleanly.",
+      "actual_result": "Participant sees stale history until manual refresh button click.",
+      "category": "realtime_communication",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-130",
+      "title": "room:leave not emitted cleanly on React route navigation",
+      "description": "Navigating back to /bugs leaves Socket.IO socket joined to room:uuid channel until tab closes completely.",
+      "expected_result": "useEffect cleanup emits room:leave upon leaving DebuggingRoomPage.",
+      "actual_result": "User stays listed inside Connected Participants after exiting room page.",
+      "category": "realtime_communication",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-131",
+      "title": "Typing indicator timeout outlives closed room",
+      "description": "Inactivity timer fires after room:close and broadcasts ghost typing:update to empty room.",
+      "expected_result": "Closing room clears all pending typing timers immediately.",
+      "actual_result": "Post-close typing update logged in server telemetry.",
+      "category": "realtime_communication",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-132",
+      "title": "Chat disconnected banner stays visible after reconnect succeeds",
+      "description": "Socket client triggers connect_error handler properly yet fails to clear offline banner upon reconnect event.",
+      "expected_result": "Reconnection restores live status indicator cleanly.",
+      "actual_result": "Warning 'Reconnecting...' persists while messages flow.",
+      "category": "realtime_communication",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-133",
+      "title": "Socket.IO room join drops offline messages",
+      "description": "Live chat fails to catch up messages sent during brief disconnect.",
+      "expected_result": "Catch-up fetches missed messages.",
+      "actual_result": "Gaps in chat history.",
+      "category": "realtime_communication",
+      "difficulty": "short_incomplete",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-134",
+      "title": "Cross-tab presence flickering when laptop wakes from sleep",
+      "description": "Heartbeat timeout marks active participant offline briefly even while sleeping tab reconnects within 1 second.",
+      "expected_result": "Presence transitions smoothly across wake reconnects.",
+      "actual_result": "Presence badge flickers offline then online.",
+      "category": "realtime_communication",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-135",
+      "title": "Something seems wrong today",
+      "description": "App acted weird for me earlier, please check.",
+      "expected_result": null,
+      "actual_result": null,
+      "category": "other_unclassified",
+      "difficulty": "ambiguous",
+      "synthetic": true,
+      "rationale": "Vague report with no domain, error, endpoint, UI symptom, or technical signal."
+    },
+    {
+      "example_id": "CLF-136",
+      "title": "README typo in Windows startup section",
+      "description": "Root README lists 'npm start' instead of 'npm run dev' in developer quickstart markdown section.",
+      "expected_result": "Documentation instructions match actual package.json scripts.",
+      "actual_result": "New contributor runs wrong startup command.",
+      "category": "other_unclassified",
+      "difficulty": "standard",
+      "synthetic": true,
+      "rationale": "Documentation defect outside software runtime taxonomy."
+    },
+    {
+      "example_id": "CLF-137",
+      "title": "Prettier formatting check fails on Windows CRLF line endings",
+      "description": "Git checkout converts LF to CRLF on Windows developer machines causing local lint script warnings.",
+      "expected_result": ".gitattributes normalizes line endings consistently.",
+      "actual_result": "Formatter diffs every unchanged file.",
+      "category": "other_unclassified",
+      "difficulty": "standard",
+      "synthetic": true,
+      "rationale": "Developer tooling / repository config issue."
+    },
+    {
+      "example_id": "CLF-138",
+      "title": "Playwright browser binary path differs on Linux CI runner",
+      "description": "E2E helper searches Windows Program Files paths only and throws Executable not found on Ubuntu CI containers.",
+      "expected_result": "Cross-platform browser path detection supports Linux Chromium binaries.",
+      "actual_result": "CI workflow stops before launching tests.",
+      "category": "other_unclassified",
+      "difficulty": "technical_identifier",
+      "synthetic": true,
+      "rationale": "Test harness / CI environment setup defect."
+    },
+    {
+      "example_id": "CLF-139",
+      "title": "Needs attention",
+      "description": "Tried clicking stuff on Tuesday and nothing happened.",
+      "expected_result": null,
+      "actual_result": null,
+      "category": "other_unclassified",
+      "difficulty": "short_incomplete",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-140",
+      "title": "Python virtualenv pip check notes missing optional wheel metadata",
+      "description": "Local packaging inspection shows stale dist-info file after aborted upgrade inside developer sandbox.",
+      "expected_result": "Clean virtual environment dependency metadata.",
+      "actual_result": "Packaging audit prints warning.",
+      "category": "other_unclassified",
+      "difficulty": "paraphrase",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-141",
+      "title": "Docker compose service name mismatch in sample guide",
+      "description": "Optional PostgreSQL container example uses port 5433 while backend/.env.example documents port 5432.",
+      "expected_result": "Sample docs reference consistent port 5432.",
+      "actual_result": "First-time setup requires manual edit.",
+      "category": "other_unclassified",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-142",
+      "title": "Cannot reproduce bug report without steps",
+      "description": "Ticket submitted from external tester has only 'broke after update' and no URL, screenshot, or error.",
+      "expected_result": null,
+      "actual_result": null,
+      "category": "other_unclassified",
+      "difficulty": "ambiguous",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-143",
+      "title": "TypeScript tsconfig excludes helper script inconsistently",
+      "description": "Running npx tsc --noEmit from repo root picks wrong tsconfig instead of workspace package config.",
+      "expected_result": "Clear build scripts scoped per subproject.",
+      "actual_result": "Global tsc prints spurious errors.",
+      "category": "other_unclassified",
+      "difficulty": "standard",
+      "synthetic": true
+    },
+    {
+      "example_id": "CLF-144",
+      "title": "Help troubleshooting",
+      "description": "Unknown error occurred somewhere in project workspace.",
+      "expected_result": null,
+      "actual_result": null,
+      "category": "other_unclassified",
+      "difficulty": "ambiguous",
+      "synthetic": true
+    }
+  ]
+}
