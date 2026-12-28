@@ -15,6 +15,8 @@ const DISALLOWED_SECRET_PATTERNS = [
   'jwt_secret',
 ];
 
+export type CookieSameSite = 'lax' | 'strict' | 'none';
+
 export interface AppEnv {
   nodeEnv: string;
   port: number;
@@ -38,6 +40,7 @@ export interface AppEnv {
     jwtAccessExpiresIn: string;
     jwtRefreshExpiresDays: number;
     cookieSecure: boolean;
+    cookieSameSite: CookieSameSite;
     jwtIssuer?: string;
     jwtAudience?: string;
   };
@@ -136,6 +139,25 @@ const parseBoolean = (value: string | undefined, fallback: boolean): boolean => 
   return fallback;
 };
 
+export const parseCookieSameSite = (
+  value: string | undefined,
+  cookieSecure: boolean
+): CookieSameSite => {
+  if (value === undefined || value.trim() === '') {
+    return 'lax';
+  }
+  const normalized = value.trim().toLowerCase();
+  if (normalized !== 'lax' && normalized !== 'strict' && normalized !== 'none') {
+    throw new Error('COOKIE_SAME_SITE must be one of "lax", "strict", or "none".');
+  }
+  if (normalized === 'none' && !cookieSecure) {
+    throw new Error(
+      'COOKIE_SAME_SITE="none" requires COOKIE_SECURE=true (browsers reject insecure SameSite=None cookies).'
+    );
+  }
+  return normalized;
+};
+
 /**
  * Validates Express `trust proxy` hop count strictly as a bounded non-negative integer
  * (0..10), rejecting permissive values like `true` or `all` so arbitrary X-Forwarded-For
@@ -143,10 +165,11 @@ const parseBoolean = (value: string | undefined, fallback: boolean): boolean => 
  */
 export const parseTrustProxySetting = (
   value: string | undefined,
-  currentNodeEnv: string
+  currentNodeEnv: string,
+  isRenderEnv = process.env.RENDER === 'true'
 ): number => {
   if (value === undefined || value.trim() === '') {
-    return currentNodeEnv === 'production' ? 1 : 0;
+    return currentNodeEnv === 'production' || isRenderEnv ? 1 : 0;
   }
 
   const normalized = value.trim().toLowerCase();
@@ -207,7 +230,13 @@ const parseMlServiceUrl = (rawUrl: string | undefined, fallback: string): string
 };
 
 const nodeEnv = process.env.NODE_ENV || 'development';
-const trustProxy = parseTrustProxySetting(process.env.TRUST_PROXY, nodeEnv);
+const trustProxy = parseTrustProxySetting(
+  process.env.TRUST_PROXY,
+  nodeEnv,
+  process.env.RENDER === 'true'
+);
+const cookieSecure = parseBoolean(process.env.COOKIE_SECURE, nodeEnv === 'production');
+const cookieSameSite = parseCookieSameSite(process.env.COOKIE_SAME_SITE, cookieSecure);
 const corsOrigin = (process.env.CORS_ORIGIN || 'http://localhost:5173')
   .trim()
   .replace(/\/+$/, '');
@@ -255,7 +284,8 @@ export const env: AppEnv = {
     jwtAccessSecret: configuredJwtSecret,
     jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN?.trim() || '15m',
     jwtRefreshExpiresDays: parsePositiveInt(process.env.JWT_REFRESH_EXPIRES_DAYS, 7),
-    cookieSecure: parseBoolean(process.env.COOKIE_SECURE, nodeEnv === 'production'),
+    cookieSecure,
+    cookieSameSite,
     jwtIssuer: process.env.JWT_ISSUER?.trim() || undefined,
     jwtAudience: process.env.JWT_AUDIENCE?.trim() || undefined,
   },

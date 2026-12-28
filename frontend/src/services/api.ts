@@ -92,6 +92,7 @@ export class ApiError extends Error {
  * authEpoch prevents stale in-flight refresh responses from restoring a token after logout.
  */
 let inMemoryAccessToken: string | null = null;
+let inMemoryCsrfToken: string | null = null;
 let authEpoch = 0;
 let refreshInFlight: Promise<string | null> | null = null;
 let onUnauthorizedCallback: (() => void) | null = null;
@@ -105,6 +106,7 @@ export const getInMemoryAccessToken = (): string | null => inMemoryAccessToken;
 export const bumpAuthEpochAndClearToken = (): void => {
   authEpoch += 1;
   inMemoryAccessToken = null;
+  inMemoryCsrfToken = null;
   refreshInFlight = null;
 };
 
@@ -133,6 +135,14 @@ export const getCsrfTokenFromCookie = (): string | null => {
   }
   return null;
 };
+
+/**
+ * Prefers the readable CSRF cookie (same-origin / Vercel /api rewrite mode) and falls
+ * back to the in-memory CSRF token returned by login/register/refresh JSON responses
+ * when the frontend calls a cross-origin API where document.cookie cannot read the cookie.
+ */
+const getEffectiveCsrfToken = (): string | null =>
+  getCsrfTokenFromCookie() || inMemoryCsrfToken;
 
 const parseErrorResponse = async (response: Response): Promise<ApiError> => {
   let message = `Request failed with HTTP ${response.status}`;
@@ -172,7 +182,7 @@ export const performSingleFlightRefresh = async (): Promise<string | null> => {
       const headers: Record<string, string> = {
         Accept: 'application/json',
       };
-      const csrfToken = getCsrfTokenFromCookie();
+      const csrfToken = getEffectiveCsrfToken();
       if (csrfToken) {
         headers['X-CSRF-Token'] = csrfToken;
       }
@@ -190,6 +200,7 @@ export const performSingleFlightRefresh = async (): Promise<string | null> => {
 
       if (!response.ok) {
         inMemoryAccessToken = null;
+        inMemoryCsrfToken = null;
         onUnauthorizedCallback?.();
         return null;
       }
@@ -200,10 +211,14 @@ export const performSingleFlightRefresh = async (): Promise<string | null> => {
       }
 
       inMemoryAccessToken = data.accessToken;
+      if (typeof data.csrfToken === 'string' && data.csrfToken.trim().length > 0) {
+        inMemoryCsrfToken = data.csrfToken.trim();
+      }
       return data.accessToken;
     } catch {
       if (startedEpoch === authEpoch) {
         inMemoryAccessToken = null;
+        inMemoryCsrfToken = null;
       }
       return null;
     }
@@ -257,7 +272,7 @@ const executeAuthorizedFetch = async (
   }
 
   if (requiresCsrf) {
-    const csrfToken = getCsrfTokenFromCookie();
+    const csrfToken = getEffectiveCsrfToken();
     if (csrfToken) {
       headers.set('X-CSRF-Token', csrfToken);
     }
@@ -338,6 +353,10 @@ export const loginRequest = async (payload: LoginPayload): Promise<AuthSessionRe
     allowRefreshRetry: false,
   });
   inMemoryAccessToken = data.accessToken;
+  inMemoryCsrfToken =
+    typeof data.csrfToken === 'string' && data.csrfToken.trim().length > 0
+      ? data.csrfToken.trim()
+      : null;
   return data;
 };
 
@@ -354,6 +373,10 @@ export const registerRequest = async (
     allowRefreshRetry: false,
   });
   inMemoryAccessToken = data.accessToken;
+  inMemoryCsrfToken =
+    typeof data.csrfToken === 'string' && data.csrfToken.trim().length > 0
+      ? data.csrfToken.trim()
+      : null;
   return data;
 };
 

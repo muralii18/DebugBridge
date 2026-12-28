@@ -77,6 +77,7 @@ export interface RegisterPayload {
 export interface AuthSessionResponse {
   status: 'success';
   accessToken: string;
+  csrfToken?: string;
   user: AuthUser;
 }
 

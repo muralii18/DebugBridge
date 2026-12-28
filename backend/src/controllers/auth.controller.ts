@@ -29,7 +29,7 @@ const setAuthCookies = (
   res.cookie(REFRESH_COOKIE_NAME, tokens.refreshToken, {
     httpOnly: true,
     secure: env.auth.cookieSecure,
-    sameSite: 'lax',
+    sameSite: env.auth.cookieSameSite,
     path: '/api/auth',
     expires: tokens.refreshExpiresAt,
   });
@@ -37,7 +37,7 @@ const setAuthCookies = (
   res.cookie(CSRF_COOKIE_NAME, tokens.csrfToken, {
     httpOnly: false,
     secure: env.auth.cookieSecure,
-    sameSite: 'lax',
+    sameSite: env.auth.cookieSameSite,
     path: '/',
     expires: tokens.refreshExpiresAt,
   });
@@ -47,14 +47,14 @@ const clearAuthCookies = (res: Response): void => {
   res.clearCookie(REFRESH_COOKIE_NAME, {
     httpOnly: true,
     secure: env.auth.cookieSecure,
-    sameSite: 'lax',
+    sameSite: env.auth.cookieSameSite,
     path: '/api/auth',
   });
 
   res.clearCookie(CSRF_COOKIE_NAME, {
     httpOnly: false,
     secure: env.auth.cookieSecure,
-    sameSite: 'lax',
+    sameSite: env.auth.cookieSameSite,
     path: '/',
   });
 };
@@ -78,6 +78,7 @@ export const register = async (
     res.status(201).json({
       status: 'success',
       accessToken: result.accessToken,
+      csrfToken: result.csrfToken,
       user: result.user,
     });
   } catch (error) {
@@ -104,6 +105,7 @@ export const login = async (
     res.status(200).json({
       status: 'success',
       accessToken: result.accessToken,
+      csrfToken: result.csrfToken,
       user: result.user,
     });
   } catch (error) {
@@ -131,6 +133,7 @@ export const refresh = async (
     res.status(200).json({
       status: 'success',
       accessToken: result.accessToken,
+      csrfToken: result.csrfToken,
       user: result.user,
     });
   } catch (error) {
